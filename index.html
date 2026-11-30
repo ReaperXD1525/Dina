@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ты всё сможешь! 💪</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+    background: linear-gradient(-45deg, #ff6b9d, #c44dff, #4d9fff, #4dffd2, #ffe14d);
+    background-size: 400% 400%;
+    animation: gradientShift 12s ease infinite;
+    position: relative;
+    padding: 20px;
+    text-align: center;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Плавающие пузыри на фоне */
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    animation: floatUp linear infinite;
+    pointer-events: none;
+  }
+  @keyframes floatUp {
+    from { transform: translateY(110vh) scale(0.6); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    to { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 6vw, 4rem);
+    color: #fff;
+    text-shadow: 0 0 20px rgba(255,255,255,0.6), 0 4px 15px rgba(0,0,0,0.25);
+    margin-bottom: 15px;
+    animation: pulse 2s ease-in-out infinite;
+    z-index: 2;
+    line-height: 1.2;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .subtitle {
+    color: #fff;
+    font-size: clamp(0.95rem, 2.5vw, 1.3rem);
+    opacity: 0.95;
+    margin-bottom: 35px;
+    z-index: 2;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    max-width: 500px;
+  }
+
+  #supportBtn {
+    z-index: 2;
+    padding: 18px 45px;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-weight: 700;
+    color: #c44dff;
+    background: #fff;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
+  }
+  #supportBtn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  }
+  #supportBtn:active {
+    transform: scale(0.95);
+  }
+
+  #phrase {
+    z-index: 2;
+    margin-top: 35px;
+    min-height: 70px;
+    max-width: 600px;
+    font-size: clamp(1.1rem, 3.2vw, 1.6rem);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  #phrase.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Конфетти */
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    z-index: 1;
+    pointer-events: none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to {
+      transform: translateY(110vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <h1>Дина ты всё сможешь! 💪</h1>
+  <p class="subtitle">Даже если сейчас тяжело — ты уже молодец. Нажми на кнопку, если нужна поддержка ✨</p>
+
+  <button id="supportBtn">Поддержать 💖</button>
+  <div id="phrase"></div>
+
+<script>
+  // ===== Случайные фразы =====
+  const phrases = [
+    "Ты круче, чем кажется! 🔥",
+    "Даже если сейчас тяжело — ты уже молодец 💪",
+    "Все проблемы — временные. А ты — постоянный 🕶️",
+    "Ты не обязан быть продуктивным, чтобы быть ценным 🧸",
+    "Если что — я рядом. И печеньки тоже 🍪",
+    "Ты справилась со всем, что было раньше. Справишься и сейчас 🌟",
+    "Плохой день — не плохая жизнь. Всё ок 💙",
+    "Ты — главный герой этой истории. Продолжай 🎮",
+    "Дыши. Всё идёт по плану (даже если план — просто дышать) 🌬️",
+    "Ты заслуживаешь отдыха, а не только достижений 🛋️",
+    "Не важно, как медленно ты идёшь — главное, не сдаёшься 🐢",
+    "Я в тебя верю больше, чем ты в себя 💖"
+  ];
+
+  const phraseEl = document.getElementById('phrase');
+  const btn = document.getElementById('supportBtn');
+  let lastIndex = -1;
+
+  function showRandomPhrase() {
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * phrases.length);
+    } while (idx === lastIndex && phrases.length > 1);
+    lastIndex = idx;
+
+    phraseEl.classList.remove('show');
+    // Небольшая задержка, чтобы анимация перезапустилась
+    setTimeout(() => {
+      phraseEl.textContent = phrases[idx];
+      phraseEl.classList.add('show');
+    }, 150);
+  }
+
+  // ===== Конфетти =====
+  const colors = ['#ff6b9d', '#c44dff', '#4d9fff', '#4dffd2', '#ffe14d', '#ffffff', '#ff4d4d'];
+
+  function launchConfetti(count = 60) {
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.width = (6 + Math.random() * 8) + 'px';
+      piece.style.height = (6 + Math.random() * 8) + 'px';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+      piece.style.animationDelay = (Math.random() * 0.3) + 's';
+      piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 4500);
+    }
+  }
+
+  // ===== Обработчик кнопки =====
+  btn.addEventListener('click', () => {
+    launchConfetti();
+    showRandomPhrase();
+  });
+
+  // ===== Фоновые пузыри =====
+  function createBubbles(count = 18) {
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = 20 + Math.random() * 80;
+      b.style.width = size + 'px';
+      b.style.height = size + 'px';
+      b.style.left = Math.random() * 100 + 'vw';
+      b.style.animationDuration = (8 + Math.random() * 12) + 's';
+      b.style.animationDelay = (Math.random() * 10) + 's';
+      document.body.appendChild(b);
+    }
+  }
+  createBubbles();
+</script>
+</body>
+</html>
